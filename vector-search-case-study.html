@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How Lydia Cruzado evaluated retrieval for similar purchase requests, with an interactive example of field selection, precision, recall, and F1.">
+  <title>Finding Similar Requests with Vector Search | Lydia Cruzado</title>
+  <link rel="stylesheet" href="portfolio.css">
+</head>
+<body>
+  <header class="case-header">
+    <a class="back-link" href="index.html">← Portfolio</a>
+    <h1>Finding Similar Requests with Vector Search</h1>
+    <p class="lede">Reviewers need to find earlier purchases that served the same purpose, even when two requesters described the equipment differently. I evaluated three retrieval methods and improved F1 over the existing search baseline by tuning which request fields were indexed.</p>
+    <nav aria-label="Case study sections">
+      <a href="#method">How I evaluated search</a>
+      <a href="#comparison">Compare Two Indexes</a>
+    </nav>
+  </header>
+  <main>
+    <section id="method" aria-labelledby="method-title">
+      <h2 id="method-title">What Counts as a Useful Match?</h2>
+      <p class="copy">I compared results against reference matches for earlier purchase requests. Precision measured how much of the shortlist was relevant. Recall measured how many known matches made the shortlist. F1 combined the two so I could compare indexing choices against the same baseline.</p>
+      <p class="copy">The engineering decision was what to index. An item name can identify the hardware. The description of its intended use can explain why a differently named item belongs on the same shortlist.</p>
+    </section>
+    <section id="comparison" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">Compare Two Indexes</h2>
+      <p class="copy">A fictional media lab asks, “How can we record interviews outdoors?” Two past purchases fit that need. Compare an index built from item names with one that also includes intended use. Change the shortlist size to see what a reviewer would find.</p>
+      <div class="demo">
+        <div class="controls dashboard-controls" id="cutoff-controls" hidden>
+          <label for="cutoff">Shortlist size
+            <select id="cutoff">
+              <option value="1">Top 1</option>
+              <option value="2" selected>Top 2</option>
+              <option value="3">Top 3</option>
+            </select>
+          </label>
+        </div>
+        <p class="report-status" id="comparison-summary" aria-live="polite">At the top two, the item-name index finds one of the two reference matches. Adding intended use finds both.</p>
+        <noscript><p>Enable JavaScript to change the shortlist size and inspect the rankings.</p></noscript>
+        <div class="demo-grid" id="rankings" hidden>
+          <div class="demo-pane">
+            <h3>Item Name</h3>
+            <ol id="title-ranking"></ol>
+            <p id="title-scores"></p>
+          </div>
+          <div class="demo-pane">
+            <h3>Item Name and Intended Use</h3>
+            <ol id="purpose-ranking"></ol>
+            <p id="purpose-scores"></p>
+          </div>
+        </div>
+        <details>
+          <summary>Inspect the catalog and scoring method</summary>
+          <p class="copy">These five fictional records have two reference matches. The demo represents each text with six binary features for recording, speech, field work, lighting, studio work, and music. It ranks by cosine similarity to the question, breaking ties alphabetically. These hand-built features make the calculation inspectable. All scores here come from this one fictional query.</p>
+          <div class="table-wrap">
+            <table id="catalog">
+              <caption>Fictional catalog and relevance labels</caption>
+              <thead><tr><th scope="col">Item Name</th><th scope="col">Intended use</th><th scope="col">Reference match</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Battery recorder</th><td>Capture field interviews away from mains power.</td><td>Yes</td></tr>
+                <tr><th scope="row">Lapel kit</th><td>Record spoken interviews outdoors.</td><td>Yes</td></tr>
+                <tr><th scope="row">Interview lights</th><td>Light a subject in the studio.</td><td>No</td></tr>
+                <tr><th scope="row">Outdoor stand</th><td>Support a lighting rig on location.</td><td>No</td></tr>
+                <tr><th scope="row">Studio mixer</th><td>Mix music at a fixed console.</td><td>No</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer aria-label="Related projects">
+    <ul>
+      <li><a href="mcp-portfolio-case-study.html">MCP Recommendations for Purchase Requests</a></li>
+      <li><a href="mbr-case-study.html">Automating Monthly Business Reporting</a></li>
+    </ul>
+  </footer>
+  <script>
+    const features = [
+      ['record', 'recorder', 'capture'], ['interview', 'interviews', 'spoken'],
+      ['outdoor', 'outdoors', 'field', 'location'], ['light', 'lights', 'lighting'],
+      ['studio'], ['music', 'mixer']
+    ];
+
+    function encode(value) {
+      const words = new Set(value.toLowerCase().match(/[a-z]+/g));
+      return features.map(terms => Number(terms.some(term => words.has(term))));
+    }
+
+    const query = encode('How can we record interviews outdoors?');
+    function similarity(value) {
+      const vector = encode(value);
+      const norm = Math.hypot(...vector) * Math.hypot(...query);
+      if (!norm) return 0;
+      return vector.reduce((dot, feature, i) => dot + feature * query[i], 0) / norm;
+    }
+
+    const catalog = Array.from(document.querySelectorAll('#catalog tbody tr'), row => ({
+      title: row.cells[0].textContent,
+      purpose: row.cells[1].textContent,
+      relevant: row.cells[2].textContent === 'Yes'
+    }));
+    const totalRelevant = catalog.filter(item => item.relevant).length;
+    const cutoff = document.querySelector('#cutoff');
+
+    function renderRanking(id, includePurpose, k) {
+      const ranked = catalog.map(item => ({
+        ...item, score: similarity(includePurpose ? item.title + ' ' + item.purpose : item.title)
+      })).sort((a, b) => b.score - a.score || a.title.localeCompare(b.title)).slice(0, k);
+      const list = document.querySelector('#' + id + '-ranking');
+      list.replaceChildren();
+      for (const item of ranked) {
+        const entry = document.createElement('li');
+        entry.textContent = item.title + (item.relevant ? ' (relevant)' : ' (irrelevant)');
+        list.append(entry);
+      }
+      const hits = ranked.filter(item => item.relevant).length;
+      const precision = hits / k;
+      const recall = hits / totalRelevant;
+      const f1 = 2 * hits / (k + totalRelevant);
+      document.querySelector('#' + id + '-scores').textContent =
+        `Precision ${Math.round(100 * precision)}% · Recall ${Math.round(100 * recall)}% · F1 ${f1.toFixed(2)}`;
+      return hits;
+    }
+
+    function renderComparison() {
+      const k = Number(cutoff.value);
+      const titleHits = renderRanking('title', false, k);
+      const purposeHits = renderRanking('purpose', true, k);
+      document.querySelector('#comparison-summary').textContent =
+        `At the top ${k}, item names recover ${titleHits} of ${totalRelevant} reference matches. Including intended use recovers ${purposeHits} of ${totalRelevant}.`;
+    }
+
+    cutoff.addEventListener('change', renderComparison);
+    renderComparison();
+    document.querySelector('#cutoff-controls').hidden = false;
+    document.querySelector('#rankings').hidden = false;
+  </script>
+</body>
+</html>
