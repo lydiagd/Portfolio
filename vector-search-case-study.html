@@ -11,21 +11,32 @@
   <header class="case-header">
     <a class="back-link" href="index.html">← Portfolio</a>
     <h1>Finding Similar Requests with Vector Search</h1>
-    <p class="lede">Reviewers need to find earlier purchases that served the same purpose, even when two requesters described the equipment differently. I evaluated three retrieval methods and improved F1 over the existing search baseline by tuning which request fields were indexed.</p>
+    <p class="lede">I evaluated how well search found comparable purchases for reviewers. On 776 requests with reference matches, Oracle vector search achieved 23% higher top-five retrieval F1 than the production Lucene baseline.</p>
     <nav aria-label="Case study sections">
-      <a href="#method">How I evaluated search</a>
-      <a href="#comparison">Compare Two Indexes</a>
+      <a href="#method">Evaluation Result</a>
+      <a href="#comparison">Try the Fictional Example</a>
     </nav>
   </header>
   <main>
     <section id="method" aria-labelledby="method-title">
-      <h2 id="method-title">What Counts as a Useful Match?</h2>
-      <p class="copy">I compared results against reference matches for earlier purchase requests. Precision measured how much of the shortlist was relevant. Recall measured how many known matches made the shortlist. F1 combined the two so I could compare indexing choices against the same baseline.</p>
-      <p class="copy">The engineering decision was what to index. An item name can identify the hardware. The description of its intended use can explain why a differently named item belongs on the same shortlist.</p>
+      <h2 id="method-title">Evaluation Result</h2>
+      <p class="copy">I scored the first five suggestions a reviewer would see. The reference set combined matches from an earlier text-similarity system with historical requests for the same normalized product name. When selecting reference matches, the evaluation gave priority to candidates found by at least one of the methods. All three methods were then scored against that set. Requests without a reference match were excluded. Recall counted how many known matches the method found out of those that could fit in five slots.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Top-five retrieval results on the same 776 requests</caption>
+          <thead><tr><th scope="col">Search configuration</th><th scope="col">Top-five F1</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Production Lucene (request text)</th><td>65.2%</td></tr>
+            <tr><th scope="row">Oracle vector search with structured request fields</th><td>80.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="copy"><strong>What drove the difference?</strong> A third configuration used Lucene with structured fields. Its F1 was slightly below the production baseline. Vector search found more reference matches, with some loss of precision. The 23% gain measures the combined configuration.</p>
+      <p class="copy"><strong>Where the evaluation can be wrong.</strong> A generic license description can hide a relevant product match. A useful suggestion missing from the reference set also counts as a false positive. A blind review of disputed suggestions would help distinguish search errors from gaps in the labels.</p>
     </section>
     <section id="comparison" aria-labelledby="comparison-title">
-      <h2 id="comparison-title">Compare Two Indexes</h2>
-      <p class="copy">A fictional media lab asks, “How can we record interviews outdoors?” Two past purchases fit that need. Compare an index built from item names with one that also includes intended use. Change the shortlist size to see what a reviewer would find.</p>
+      <h2 id="comparison-title">Field Selection on One Fictional Query</h2>
+      <p class="copy">A media lab asks, “How can we record interviews outdoors?” This example uses five fictional purchases, two hand-labeled matches, and a six-feature scoring rule. Both indexes use the same rule. Change the shortlist size to see how adding the intended-use field affects which records a reviewer sees.</p>
       <div class="demo">
         <div class="controls dashboard-controls" id="cutoff-controls" hidden>
           <label for="cutoff">Shortlist size
@@ -68,6 +79,7 @@
           </div>
         </details>
       </div>
+      <p class="copy"><strong>Why the top two change.</strong> With item names alone, “Outdoor stand” matches the setting but cannot record sound. It displaces “Lapel kit,” whose name gives no clue that it records interviews. Indexing the intended use brings the lapel kit into the top two. The false positive and missed match explain the scores in this example.</p>
     </section>
   </main>
   <footer aria-label="Related projects">

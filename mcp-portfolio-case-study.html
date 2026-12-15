@@ -11,7 +11,7 @@
   <header class="case-header">
     <a class="back-link" href="index.html">← Portfolio</a>
     <h1>MCP Recommendations for Purchase Requests</h1>
-    <p class="lede">I designed and deployed a Model Context Protocol (MCP) server and a Codex plugin for purchase-request analysis. I cut agent runtime from 2–3 minutes to about 30 seconds while keeping the required information in the response.</p>
+    <p class="lede">I designed and deployed a Model Context Protocol (MCP) server and a Codex plugin for purchase-request analysis. After I tuned the workflow, the agent completed its run in about 30 seconds, down from 2–3 minutes.</p>
     <nav aria-label="Case study sections">
       <a href="#impact">Goal and impact</a>
       <a href="#example">Try an Example</a>
@@ -26,17 +26,18 @@
       <dl class="impact-grid two-columns">
         <div>
           <dt>About 80% less runtime</dt>
-          <dd>I changed the model selection, clarified when the agent should call each tool, and moved output formatting outside the agent run.</dd>
+          <dd>The timing covers the combined effect of model selection, clearer instructions about when to call tools, and moving output formatting outside the agent run.</dd>
         </div>
         <div>
           <dt>7 skills and 2 connectors</dt>
           <dd>I delivered reusable purchase-request workflows and connected the assistant to the services those workflows needed.</dd>
         </div>
       </dl>
+      <p class="copy">The TypeScript backend checked returned matches for completeness and tracked call length. That gave me a way to inspect what the workflow returned alongside how long it took. The runtime figure above covers the full agent run across all three changes.</p>
     </section>
     <section id="example" aria-labelledby="example-title">
-      <h2 id="example-title">Try an Example</h2>
-      <p class="copy">A fictional community media lab needs equipment for field interviews. Try a supported request, an empty search, or a catalog outage. Open the trace to see when the assistant reads a source and when it stops. The browser simulates both tools and drafts each response from a template.</p>
+      <h2 id="example-title">Follow a Simulated Tool Call</h2>
+      <p class="copy">A fictional media lab needs recording equipment. Try “Field recorder” and open the trace to see the search, the detail lookup, and the source cited in the draft. Then select “Catalog unavailable.” The trace ends after the failed search and the reviewer gets a retry message. The browser uses fictional records and template responses to illustrate these two decisions.</p>
       <noscript><p>Enable JavaScript to change scenarios and view the tool trace.</p></noscript>
       <div class="demo">
         <fieldset id="scenario-controls" hidden>
