@@ -12,14 +12,18 @@
     <div class="profile-layout">
       <div>
         <h1>Lydia Cruzado</h1>
-        <p class="profile-role">Applied scientist and software engineer</p>
+        <p class="profile-role">Senior applied scientist and software engineer at Oracle</p>
         <div class="profile-bio">
-          <p>I’m a senior applied scientist on Oracle’s OCI Insights and Tooling team, where I design and build LLM applications, search and recommendation systems, and executive analytics. I own projects from experimentation and evaluation through production delivery, translating complex business requirements into AI capabilities / automation that improve workflows and support leadership decisions.<br>My current projects focus on developing innovative solutions for purchase requisition approval tracking and Monthly Business Review (MBR) dashboards. I also partner with teams to create AI applications using Codex, ChatGPT, the Model Context Protocol (MCP), and plugins. I'm proficient in prompt engineering, vector search, and embedding machine learning into production software, as well as Java, Python, JavaScript, OCI, Oracle Apex, and SQL database development.</p>
-          <p>At USC, I researched socially assistive robotics in the Interaction Lab and helped lead AthenaHacks.</p>
+          <p>On the OCI Insights and Tooling team, I build AI systems that help people find similar purchases, verify generated summaries, and make decisions with better evidence.</p>
+          <p>I also automate executive reporting and help teams build workflows with Codex, ChatGPT, and the Model Context Protocol (MCP).</p>
+          <p>At USC, I researched socially assistive robotics in the Interaction Lab and was president of AthenaHacks, an all-female hackathon.</p>
         </div>
-        <nav aria-label="Profile">
+        <nav class="profile-actions" aria-label="Contact">
+          <a class="action" href="https://www.linkedin.com/in/lydia-cruzado/">Contact on LinkedIn <span aria-hidden="true">↗</span></a>
+        </nav>
+        <nav class="profile-sections" aria-label="On this page">
+          <a href="#contributions">My contributions</a>
           <a href="#projects">View projects</a>
-          <a href="https://www.linkedin.com/in/lydia-cruzado/">LinkedIn</a>
         </nav>
       </div>
       <div class="profile-sidebar">
@@ -34,24 +38,62 @@
         </section>
       </div>
     </div>
+    <nav class="impact-strip" aria-label="Selected results at Oracle">
+      <a href="vector-search-case-study.html#method">
+        <strong>56% fewer</strong><span>Missed matches in the top five</span>
+      </a>
+      <a href="mcp-portfolio-case-study.html#performance">
+        <strong>4–6×</strong><span>Purchase-review agent speedup</span>
+      </a>
+      <a href="mbr-case-study.html#design">
+        <strong>20+</strong><span>Executive charts automated</span>
+      </a>
+    </nav>
   </header>
   <main>
+    <section id="contributions" aria-labelledby="contributions-heading">
+      <h2 id="contributions-heading">My Contributions at Oracle</h2>
+      <dl class="contributions">
+        <div>
+          <dt>Scientific rigor</dt>
+          <dd>I test new AI techniques against existing tools on the same tasks. I measure where each approach succeeds, what it misses, and how those errors affect users.</dd>
+        </div>
+        <div>
+          <dt>End-to-end ownership</dt>
+          <dd>I take ideas from prototype to deployment and help teams adopt the tools I build. Across three engineering and reporting tasks, I cut completion time by <strong>about 70% on average</strong>.</dd>
+        </div>
+        <div>
+          <dt>Business judgment</dt>
+          <dd>I combine business data with feedback from teams to identify new product opportunities and prioritize automation that reduces manual work and operating costs.</dd>
+        </div>
+      </dl>
+      <p class="core-tools"><strong>Core tools</strong> &nbsp; Python, Java, JavaScript, SQL, Oracle APEX, and OCI.</p>
+    </section>
     <section id="projects" aria-labelledby="projects-heading">
-      <h2 id="projects-heading">Selected Projects (Oracle)</h2>
+      <h2 id="projects-heading">Selected Projects</h2>
       <div class="project-grid">
         <a class="project-card" href="vector-search-case-study.html">
           <h3>Finding Similar Requests with Vector Search</h3>
-          <p>I evaluated vector search on 776 purchase requests and measured a 23% relative gain in top-five retrieval F1 over the production search baseline.</p>
+          <p>I compared three ways to find similar purchases. MiniLM raised top-five F1 from 65.2% to 80.0%, a <strong>23% relative gain</strong>.</p>
+          <ul class="stack" aria-label="Technologies" role="list"><li>MiniLM</li><li>Oracle Database</li><li>Apache Lucene</li></ul>
           <span>View vector search case study →</span>
         </a>
+        <a class="project-card" href="autoais-case-study.html">
+          <h3>Detecting Unsupported Claims in LLM-Generated Summaries</h3>
+          <p>My AutoAIS service caught <strong>all hallucinations</strong> reviewers identified in a 100-sentence test (2 of 2). It also flagged 10 supported sentences.</p>
+          <ul class="stack" aria-label="Technologies" role="list"><li>AutoAIS</li><li>T5</li><li>Python</li></ul>
+          <span>View AutoAIS case study →</span>
+        </a>
         <a class="project-card" href="mcp-portfolio-case-study.html">
-          <h3>MCP Recommendations for Purchase Requests</h3>
-          <p>I built a purchase-review assistant and cut agent runtime from 2–3 minutes to about 30 seconds.</p>
+          <h3>On-Demand Reporting with MCP</h3>
+          <p>I connected Confluence and SharePoint for reporting in Codex and cut purchase-review agent runtime from <strong>2–3 minutes to about 30 seconds</strong>.</p>
+          <ul class="stack" aria-label="Technologies" role="list"><li>TypeScript</li><li>MCP</li><li>Codex</li></ul>
           <span>View MCP case study →</span>
         </a>
         <a class="project-card" href="mbr-case-study.html">
           <h3>Automating Monthly Business Reporting</h3>
-          <p>I automated monthly reporting for 20+ leadership charts, replacing about a week of spreadsheet reconciliation each cycle.</p>
+          <p>I automated updates for 20+ leadership charts and cut a monthly data refresh from <strong>about a week to 2–3 hours</strong>.</p>
+          <ul class="stack" aria-label="Technologies" role="list"><li>SQL</li><li>PL/SQL</li><li>Oracle Analytics Cloud</li></ul>
           <span>View MBR case study →</span>
         </a>
       </div>

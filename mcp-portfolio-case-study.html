@@ -3,250 +3,113 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="How Lydia Cruzado reduced purchase-request agent runtime from 2–3 minutes to about 30 seconds, with a fictional demo of evidence-backed recommendations.">
-  <title>MCP Recommendations for Purchase Requests | Lydia Cruzado</title>
+  <meta name="description" content="How Lydia Cruzado built a TypeScript MCP server and Codex plugin for reporting across Confluence and SharePoint.">
+  <title>On-Demand Reporting with MCP | Lydia Cruzado</title>
   <link rel="stylesheet" href="portfolio.css">
 </head>
 <body>
   <header class="case-header">
-    <a class="back-link" href="index.html">← Portfolio</a>
-    <h1>MCP Recommendations for Purchase Requests</h1>
-    <p class="lede">I designed and deployed a Model Context Protocol (MCP) server and a Codex plugin for purchase-request analysis. After I tuned the workflow, the agent completed its run in about 30 seconds, down from 2–3 minutes.</p>
+    <a class="back-link" href="index.html#projects">← Portfolio</a>
+    <h1>On-Demand Reporting with MCP</h1>
     <nav aria-label="Case study sections">
-      <a href="#impact">Goal and impact</a>
-      <a href="#example">Try an Example</a>
-      <a href="#evaluation">Demo results</a>
-      <a href="#design">System Design</a>
+      <a href="#impact">Overview</a>
+      <a href="#design">Architecture</a>
+      <a href="#performance">Runtime</a>
+      <a href="#strategy">Decisions</a>
+      <a href="#stack">Stack</a>
     </nav>
   </header>
   <main>
     <section id="impact" aria-labelledby="impact-title">
-      <h2 id="impact-title">Stakeholder Goal and Impact</h2>
-      <p class="copy">Purchase reviewers needed to find comparable requests, understand why a recommendation fit, and decide whether to act on it. I built tools to retrieve the evidence and tuned the agent that assembled the analysis.</p>
-      <dl class="impact-grid two-columns">
-        <div>
-          <dt>About 80% less runtime</dt>
-          <dd>The timing covers the combined effect of model selection, clearer instructions about when to call tools, and moving output formatting outside the agent run.</dd>
+      <h2 id="impact-title">Project Overview</h2>
+      <dl class="overview">
+        <div class="outcome">
+          <dt>Outcome</dt>
+          <dd><strong>One report</strong>A single request in Codex brings together findings from <b>Confluence and SharePoint</b>.</dd>
         </div>
-        <div>
-          <dt>7 skills and 2 connectors</dt>
-          <dd>I delivered reusable purchase-request workflows and connected the assistant to the services those workflows needed.</dd>
-        </div>
+        <div><dt>Problem</dt><dd>Teams had to search multiple systems and compile each report by hand.</dd></div>
+        <div><dt>My role</dt><dd>I built and deployed a TypeScript Model Context Protocol (MCP) server and a Codex plugin.</dd></div>
+        <div><dt>Key decision</dt><dd>I separated report instructions from data access so skills can reuse connectors.</dd></div>
+        <div><dt>Validation</dt><dd>I timed the purchase-review agent before and after tuning and checked every required output.</dd></div>
       </dl>
-      <p class="copy">The TypeScript backend checked returned matches for completeness and tracked call length. That gave me a way to inspect what the workflow returned alongside how long it took. The runtime figure above covers the full agent run across all three changes.</p>
-    </section>
-    <section id="example" aria-labelledby="example-title">
-      <h2 id="example-title">Follow a Simulated Tool Call</h2>
-      <p class="copy">A fictional media lab needs recording equipment. Try “Field recorder” and open the trace to see the search, the detail lookup, and the source cited in the draft. Then select “Catalog unavailable.” The trace ends after the failed search and the reviewer gets a retry message. The browser uses fictional records and template responses to illustrate these two decisions.</p>
-      <noscript><p>Enable JavaScript to change scenarios and view the tool trace.</p></noscript>
-      <div class="demo">
-        <fieldset id="scenario-controls" hidden>
-          <legend>Scenario</legend>
-          <div class="controls">
-            <button type="button" data-scenario="match" aria-pressed="true">Field recorder</button>
-            <button type="button" data-scenario="desk" aria-pressed="false">Desk recorder</button>
-            <button type="button" data-scenario="empty" aria-pressed="false">No match</button>
-            <button type="button" data-scenario="unavailable" aria-pressed="false">Catalog unavailable</button>
-          </div>
-        </fieldset>
-        <div class="demo-grid">
-          <div class="demo-pane">
-            <h3>Reviewer Request</h3>
-            <p id="request">What portable recorder setup would you recommend for field interviews?</p>
-          </div>
-          <div class="demo-pane" aria-live="polite" aria-atomic="true">
-            <h3>Draft Response</h3>
-            <p id="outcome">Recommendation available</p>
-            <p id="response">An earlier field interview kit used a handheld recorder with two microphone inputs. Consider a similar setup. Compare the power source if interviews will run longer than a battery charge.</p>
-            <p id="evidence">Evidence from DEMO-104.</p>
-          </div>
-        </div>
-        <details id="trace-details" hidden>
-          <summary>View simulated tool trace</summary>
-          <pre id="trace"></pre>
-        </details>
-      </div>
-    </section>
-    <section id="evaluation" aria-labelledby="evaluation-title">
-      <h2 id="evaluation-title">When Should the Assistant Stop?</h2>
-      <p class="copy">A draft needs a source the reviewer can inspect. If a search finds nothing, the reviewer can rephrase. If the catalog is down, the useful next step is to retry. These checks run against the simulated tool calls and responses each time the page opens.</p>
-      <p id="evaluation-summary" class="report-status"></p>
-      <noscript><p>Enable JavaScript to view the workflow checks.</p></noscript>
-      <div class="table-wrap" id="evaluation-results" hidden>
-        <table>
-          <caption>Workflow checks on fictional requests</caption>
-          <thead><tr><th scope="col">Scenario</th><th scope="col">Tools called</th><th scope="col">Draft outcome</th><th scope="col">Check</th></tr></thead>
-          <tbody id="evaluation-rows"></tbody>
-        </table>
-      </div>
     </section>
     <section id="design" aria-labelledby="design-title">
-      <h2 id="design-title">System Design</h2>
-      <p class="copy">In the fictional media lab, the host uses two read-only tools. It searches for candidates first, then opens the strongest match to find the detail that matters to the reviewer.</p>
-      <ol class="flow" aria-label="Request path from reviewer to catalog">
-        <li><strong>Reviewer</strong><span>Submits a request and reviews the evidence.</span></li>
-        <li><strong>AI host with MCP client</strong><span>Chooses which tools to call and drafts a recommendation.</span></li>
-        <li><strong>MCP server</strong><span>Validates arguments, applies access rules and returns structured records.</span></li>
-        <li><strong>Request catalog</strong><span>Stores prior requests and their review notes.</span></li>
-      </ol>
-      <p class="note">The MCP boundary sits between the host’s client and the server. Results return along the same path with record IDs the reviewer can reference in the catalog.</p>
-      <div class="table-wrap">
-        <table>
-          <caption>Tool contracts</caption>
-          <thead><tr><th scope="col">Tool</th><th scope="col">Inputs</th><th scope="col">Structured result</th></tr></thead>
-          <tbody>
-            <tr><th scope="row"><code>search_examples</code></th><td>Category, search terms and a result limit from 1 to 5.</td><td>Ranked IDs and matching terms. A successful search can return an empty list.</td></tr>
-            <tr><th scope="row"><code>get_example</code></th><td>A single record ID.</td><td>The record ID, review summary and a documented trade-off for a record the caller may read.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <dl class="copy">
-        <dt>Fetch the smallest amount of evidence the reviewer needs</dt>
-        <dd>The search tool returns short matches. The detail tool retrieves the review note for a selected match. This adds a call and keeps unrelated notes out of the host’s context. Keep the original record ID through both calls so the host can tie each factual claim to its source.</dd>
-        <dt>Keep access decisions in the server</dt>
-        <dd>Derive catalog scope from the authenticated caller. Apply it before ranking and check it again on detail reads. Treat review notes as text to cite and keep both tools read-only. The host can ask for clarification when evidence is thin and report catalog errors separately.</dd>
-      </dl>
+      <h2 id="design-title">Reporting Architecture</h2>
+      <figure class="pipeline" aria-labelledby="design-title">
+        <div class="route">
+          <div class="station">
+            <span class="stage">Report request</span>
+            <strong>Codex agent</strong>
+            <p>The plugin’s 7 skills guide tool selection and define the report contents.</p>
+          </div>
+          <div class="station hub">
+            <span class="stage">Tool calls</span>
+            <strong>TypeScript MCP server</strong>
+            <p>Reusable tools route each request to the appropriate connector.</p>
+          </div>
+          <div class="station access">
+            <span class="stage"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Authenticated access</span>
+            <strong>2 connectors</strong>
+            <div class="branches"><span>Confluence pages</span><span>SharePoint files</span></div>
+          </div>
+        </div>
+        <figcaption class="return-path">Codex combines the retrieved evidence into one report.</figcaption>
+      </figure>
+    </section>
+    <section id="performance" aria-labelledby="performance-title">
+      <h2 id="performance-title">Purchase-Review Agent Runtime</h2>
+      <p class="copy">I tuned model selection and moved report formatting out of the agent run. That left the agent to retrieve evidence and analyze the request.</p>
+      <figure class="runtime">
+        <div class="measure">
+          <span>Original run</span><strong>120–180 seconds</strong>
+          <span class="track" aria-hidden="true"><i class="range"></i></span>
+        </div>
+        <div class="measure">
+          <span>Optimized run</span><strong>~30 seconds</strong>
+          <span class="track" aria-hidden="true"><i style="--amount: 16.667%"></i></span>
+        </div>
+        <figcaption>The shaded range shows the original variation from 2 to 3 minutes. Tuning cut agent runtime by <strong>about 75–83%</strong>, a <strong>4–6× speedup</strong>.</figcaption>
+      </figure>
+      <p class="caveat">The timings measure agent runtime. The optimized run excludes formatting, and neither timing includes human review.</p>
+    </section>
+    <section id="strategy" aria-labelledby="strategy-title">
+      <h2 id="strategy-title">Engineering Challenges and Decisions</h2>
+      <table class="decisions" aria-labelledby="strategy-title">
+        <thead>
+          <tr><th scope="col">Challenge</th><th scope="col">My decision</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Adding reporting workflows</th>
+            <td>I defined the instructions for each report in a skill so new reports could reuse the existing data connections.</td>
+          </tr>
+          <tr>
+            <th scope="row">Cross-platform rollout</th>
+            <td>I packaged the assistant for macOS and Windows with repeatable installation, secure credential handling, and rollback.</td>
+          </tr>
+          <tr>
+            <th scope="row">Team adoption</th>
+            <td>I documented setup and guided teammates through installation and their first report requests.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="stack" aria-labelledby="stack-title">
+      <h2 id="stack-title">Technology Stack</h2>
+      <ul class="stack" role="list">
+        <li>TypeScript</li>
+        <li>MCP</li>
+        <li>Codex</li>
+        <li>Confluence</li>
+        <li>SharePoint</li>
+      </ul>
     </section>
   </main>
-  <footer aria-label="Related projects and public references">
+  <footer aria-label="Related projects">
     <ul>
-      <li><a href="mbr-case-study.html">Monthly business review</a></li>
-      <li><a href="vector-search-case-study.html">Vector search evaluation</a></li>
-      <li><a href="https://modelcontextprotocol.io/docs/learn/architecture">MCP architecture overview</a></li>
-      <li><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">MCP tools specification</a></li>
+      <li><a href="vector-search-case-study.html">Finding Similar Requests with Vector Search</a></li>
+      <li><a href="autoais-case-study.html">Detecting Unsupported Claims in LLM-Generated Summaries</a></li>
     </ul>
   </footer>
-  <script>
-    const catalog = [
-      {
-        id: 'DEMO-104', scope: 'media-lab', category: 'audio',
-        tags: ['portable', 'recorder', 'interview'],
-        summary: 'An earlier field interview kit used a handheld recorder with two microphone inputs.',
-        tradeOff: 'Compare the power source if interviews will run longer than a battery charge.'
-      },
-      {
-        id: 'DEMO-108', scope: 'media-lab', category: 'audio',
-        tags: ['recorder', 'desk'],
-        summary: 'A desk setup used a fixed recorder with front-panel monitoring.',
-        tradeOff: 'The setup required a power outlet.'
-      },
-      {
-        id: 'DEMO-207', scope: 'workshop', category: 'audio',
-        tags: ['portable', 'recorder', 'interview'],
-        summary: 'A workshop used a pocket recorder for interview practice.',
-        tradeOff: 'A second microphone needed a separate recorder.'
-      }
-    ];
-
-    const recorderRequest = {
-      text: 'What portable recorder setup would you recommend for field interviews?',
-      input: { category: 'audio', terms: ['portable', 'recorder', 'interview'], limit: 3 }
-    };
-    const scenarios = {
-      match: recorderRequest,
-      desk: {
-        text: 'Which recorder would work at a fixed audio desk?',
-        input: { category: 'audio', terms: ['recorder', 'desk'], limit: 3 }
-      },
-      empty: {
-        text: 'What portable lighting would you recommend for outdoor shoots?',
-        input: { category: 'lighting', terms: ['portable', 'outdoor'], limit: 3 }
-      },
-      unavailable: { ...recorderRequest, catalogUnavailable: true }
-    };
-
-    function searchExamples({ category, terms, limit }, scope) {
-      return catalog
-        .filter(record => record.scope === scope && record.category === category)
-        .map(record => ({ id: record.id, matchedTerms: terms.filter(term => record.tags.includes(term)) }))
-        .filter(match => match.matchedTerms.length > 0)
-        .sort((a, b) => b.matchedTerms.length - a.matchedTerms.length || a.id.localeCompare(b.id))
-        .slice(0, limit);
-    }
-
-    function getExample(id, scope) {
-      const record = catalog.find(item => item.id === id && item.scope === scope);
-      if (!record) return null;
-      return { id: record.id, summary: record.summary, tradeOff: record.tradeOff };
-    }
-
-    function runScenario(scenario) {
-      // In production, the server would derive scope from the authenticated caller.
-      const scope = 'media-lab';
-      const search = { tool: 'search_examples', arguments: scenario.input };
-      const trace = [search];
-
-      if (scenario.catalogUnavailable) {
-        search.result = { isError: true, content: [{ type: 'text', text: 'Catalog temporarily unavailable.' }] };
-        return { outcome: 'Catalog unavailable', response: 'The catalog could not be searched. Try again when it is available.', trace };
-      }
-
-      const matches = searchExamples(scenario.input, scope);
-      search.result = { structuredContent: { matches } };
-      if (matches.length === 0) {
-        return { outcome: 'No supported recommendation', response: 'The search found no matching records using those terms. Try describing the equipment or its intended use another way.', trace };
-      }
-
-      const id = matches[0].id;
-      const record = getExample(id, scope);
-      trace.push({ tool: 'get_example', arguments: { id }, result: { structuredContent: record } });
-      return {
-        outcome: 'Recommendation available',
-        response: `${record.summary} Consider a similar setup. ${record.tradeOff}`,
-        evidenceId: record.id,
-        trace
-      };
-    }
-
-    const controls = document.querySelector('#scenario-controls');
-    const buttons = controls.querySelectorAll('[data-scenario]');
-
-    function showScenario(name) {
-      const scenario = scenarios[name];
-      const result = runScenario(scenario);
-      document.querySelector('#request').textContent = scenario.text;
-      document.querySelector('#outcome').textContent = result.outcome;
-      document.querySelector('#response').textContent = result.response;
-      document.querySelector('#evidence').textContent = result.evidenceId ? `Evidence from ${result.evidenceId}.` : '';
-      document.querySelector('#evidence').hidden = !result.evidenceId;
-      document.querySelector('#trace').textContent = JSON.stringify(result.trace, null, 2);
-      buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.scenario === name)));
-    }
-
-    function showEvaluation() {
-      const cases = [
-        { scenario: 'match', label: 'Field recorder', expectedOutcome: 'Recommendation available', expectedId: 'DEMO-104' },
-        { scenario: 'desk', label: 'Desk recorder', expectedOutcome: 'Recommendation available', expectedId: 'DEMO-108' },
-        { scenario: 'empty', label: 'Outdoor lighting', expectedOutcome: 'No supported recommendation' },
-        { scenario: 'unavailable', label: 'Catalog outage', expectedOutcome: 'Catalog unavailable' }
-      ];
-      let passed = 0;
-      const rows = document.querySelector('#evaluation-rows');
-      for (const item of cases) {
-        const result = runScenario(scenarios[item.scenario]);
-        const calls = result.trace.map(call => call.tool).join(' → ');
-        const expectedCalls = item.expectedId ? 'search_examples → get_example' : 'search_examples';
-        const correct = result.outcome === item.expectedOutcome && result.evidenceId === item.expectedId && calls === expectedCalls;
-        if (correct) passed++;
-        const row = rows.insertRow();
-        const heading = document.createElement('th');
-        heading.scope = 'row';
-        heading.textContent = item.label;
-        row.append(heading);
-        row.insertCell().textContent = calls;
-        row.insertCell().textContent = result.evidenceId ? `Cited ${result.evidenceId}` : result.outcome;
-        row.insertCell().textContent = correct ? 'Passed' : 'Failed';
-      }
-      document.querySelector('#evaluation-summary').textContent =
-        `${passed} of ${cases.length} demo cases followed the expected tool sequence and returned the expected outcome and citation.`;
-      document.querySelector('#evaluation-results').hidden = false;
-    }
-
-    buttons.forEach(button => button.addEventListener('click', () => showScenario(button.dataset.scenario)));
-    showScenario('match');
-    showEvaluation();
-    controls.hidden = false;
-    document.querySelector('#trace-details').hidden = false;
-  </script>
 </body>
 </html>

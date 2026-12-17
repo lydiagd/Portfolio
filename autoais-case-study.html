@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How Lydia Cruzado used AutoAIS and T5 to check claims in AI-generated purchase summaries against their source emails.">
+  <title>Detecting Unsupported Claims in LLM-Generated Summaries | Lydia Cruzado</title>
+  <link rel="stylesheet" href="portfolio.css">
+</head>
+<body>
+  <header class="case-header">
+    <a class="back-link" href="index.html#projects">← Portfolio</a>
+    <h1>Detecting Unsupported Claims in LLM-Generated Summaries</h1>
+    <nav aria-label="Case study sections">
+      <a href="#impact">Overview</a>
+      <a href="#evaluation">Human review</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#strategy">Decisions</a>
+      <a href="#stack">Stack</a>
+    </nav>
+  </header>
+  <main>
+    <section id="impact" aria-labelledby="impact-title">
+      <h2 id="impact-title">Project Overview</h2>
+      <dl class="overview">
+        <div class="outcome">
+          <dt>Outcome</dt>
+          <dd><strong>90% agreement</strong>AutoAIS caught <b>all hallucinations</b> identified by reviewers (2 of 2) in a 100-sentence test. It also flagged 10 supported sentences.</dd>
+        </div>
+        <div><dt>Problem</dt><dd>Approvers need to catch unsupported claims in AI-generated purchase summaries.</dd></div>
+        <div><dt>My role</dt><dd>I built and deployed a Python API for AutoAIS using a pretrained T5 model.</dd></div>
+        <div><dt>Key decision</dt><dd>I scored each sentence so approvers could go straight to the claim in question.</dd></div>
+        <div><dt>Validation</dt><dd>I compared flags with human judgments and tested the workflow in staging.</dd></div>
+      </dl>
+    </section>
+    <section id="evaluation" aria-labelledby="evaluation-title">
+      <h2 id="evaluation-title">How AutoAIS Compared with Human Review</h2>
+      <p class="copy">Reviewers checked 100 sentences from 28 purchase summaries against the original emails. A sentence counted as supported only if the email backed every claim in it.</p>
+      <figure class="evaluation-figure">
+        <table class="matrix">
+          <caption>Confusion matrix <span>100 sentences</span></caption>
+          <thead>
+            <tr><th scope="col">Human judgment</th><th scope="col">AutoAIS flagged</th><th scope="col">AutoAIS passed</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Hallucination <small>2 sentences</small></th>
+              <td class="correct"><strong>2</strong>Detected</td>
+              <td><strong>0</strong>Missed</td>
+            </tr>
+            <tr>
+              <th scope="row">Supported <small>98 sentences</small></th>
+              <td class="alert"><strong>10</strong>False alarms</td>
+              <td class="correct"><strong>88</strong>Correctly passed</td>
+            </tr>
+          </tbody>
+        </table>
+        <figcaption>
+          <h3>What the flags tell us</h3>
+          <div class="measure">
+            <span>Recall</span><strong>100%</strong>
+            <span class="track" aria-hidden="true"><i style="--amount: 100%"></i></span>
+            <small>2 of 2 hallucinations flagged</small>
+          </div>
+          <div class="measure">
+            <span>Precision</span><strong>16.7%</strong>
+            <span class="track" aria-hidden="true"><i style="--amount: 16.667%"></i></span>
+            <small>2 of 12 flags confirmed by reviewers</small>
+          </div>
+        </figcaption>
+      </figure>
+      <p class="copy">The model caught every hallucination in this sample, but ten of its twelve flags were false alarms. I kept the final judgment with approvers. Two cases are too few to predict recall on future summaries.</p>
+      <p class="caveat">At the summary level, reviewers rated all 28 summaries acceptable. Of those, 27 met the AutoAIS score threshold of 0.5.</p>
+    </section>
+    <section id="workflow" aria-labelledby="workflow-title">
+      <h2 id="workflow-title">Evaluation Workflow</h2>
+      <ol class="flow" role="list" aria-labelledby="workflow-title">
+        <li>
+          <strong>Source evidence</strong>
+          <span>Pair the original request with its generated summary.</span>
+        </li>
+        <li>
+          <strong>Python API</strong>
+          <span>Split the summary into individual sentences.</span>
+        </li>
+        <li>
+          <strong>T5 evaluator</strong>
+          <span>Check whether the source supports each sentence.</span>
+        </li>
+        <li>
+          <strong>Reviewer flags</strong>
+          <span>Show approvers which claims to verify against the email.</span>
+        </li>
+      </ol>
+    </section>
+    <section id="strategy" aria-labelledby="strategy-title">
+      <h2 id="strategy-title">Engineering Challenges and Decisions</h2>
+      <table class="decisions" aria-labelledby="strategy-title">
+        <thead>
+          <tr><th scope="col">Challenge</th><th scope="col">My decision</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Choosing an evaluator</th>
+            <td>I chose T5 after comparing it with RoBERTa in a separate pilot. When checking sentences against full emails, T5 matched 48 of 56 human judgments. RoBERTa matched 36.</td>
+          </tr>
+          <tr>
+            <th scope="row">Claims with scattered evidence</th>
+            <td>T5 can miss evidence spread across an email. I used flags to direct reviewers to the source before they acted on a claim.</td>
+          </tr>
+          <tr>
+            <th scope="row">Independent deployment</th>
+            <td>I separated evaluation from generation behind a Python API, ran regression tests, and documented how to deploy the service.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="reference">Methodology from Google Research on <a href="https://research.google/pubs/measuring-attribution-in-natural-language-generation-models/">human attribution labels</a> and <a href="https://research.google/pubs/attributed-question-answering-evaluation-and-modeling-for-attributed-large-language-models/">automated evaluation</a></p>
+    </section>
+    <section id="stack" aria-labelledby="stack-title">
+      <h2 id="stack-title">Technology Stack</h2>
+      <ul class="stack" role="list">
+        <li>Python</li>
+        <li>Hugging Face</li>
+        <li>T5</li>
+        <li>AutoAIS</li>
+      </ul>
+    </section>
+  </main>
+  <footer aria-label="Related projects">
+    <ul>
+      <li><a href="mcp-portfolio-case-study.html">On-Demand Reporting with MCP</a></li>
+      <li><a href="vector-search-case-study.html">Finding Similar Requests with Vector Search</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

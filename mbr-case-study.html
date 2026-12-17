@@ -3,320 +3,114 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Lydia Cruzado’s monthly business review case study, with a filterable dashboard, PL/SQL refresh design, and a synthetic query benchmark.">
+  <meta name="description" content="How Lydia Cruzado automated 20+ leadership charts in Oracle Analytics Cloud and reduced a monthly data refresh from about a week to 2–3 hours.">
   <title>Automating Monthly Business Reporting | Lydia Cruzado</title>
   <link rel="stylesheet" href="portfolio.css">
 </head>
 <body>
   <header class="case-header">
-    <a class="back-link" href="index.html">← Portfolio</a>
+    <a class="back-link" href="index.html#projects">← Portfolio</a>
     <h1>Automating Monthly Business Reporting</h1>
-    <p class="lede">I built the database refresh that supplied 20+ monthly leadership charts in Oracle Analytics Cloud, replacing about a week of spreadsheet reconciliation each cycle.</p>
-    <p class="scope">The workshop demo shows how a late batch flows through a refresh into the charts. Its speed comparison measures database queries on synthetic data in local SQLite.</p>
     <nav aria-label="Case study sections">
-      <a href="#dashboard">Try the dashboard</a>
-      <a href="#design">Reporting Design</a>
-      <a href="#performance">Query performance</a>
-      <a href="#excel">Excel review</a>
+      <a href="#impact">Overview</a>
+      <a href="#results">Impact</a>
+      <a href="#design">Pipeline</a>
+      <a href="#strategy">Decisions</a>
+      <a href="#stack">Stack</a>
     </nav>
   </header>
   <main>
     <section id="impact" aria-labelledby="impact-title">
-      <h2 id="impact-title">Stakeholder Goal and Impact</h2>
-      <p class="copy">Leadership needed consistent monthly figures to see what changed and where to investigate. I automated the reconciliation of data from roughly three sources in the reporting database, giving every chart the same monthly figures.</p>
-      <dl class="impact-grid">
-        <div>
-          <dt>20+ charts</dt>
-          <dd>Refreshed by scheduled SQL and PL/SQL jobs in Oracle Analytics Cloud.</dd>
+      <h2 id="impact-title">Project Overview</h2>
+      <dl class="overview">
+        <div class="outcome">
+          <dt>Outcome</dt>
+          <dd><strong>2–3 hours</strong>for a monthly CPU and storage refresh that previously took <b>about a week</b>.</dd>
         </div>
-        <div>
-          <dt>About one week per cycle</dt>
-          <dd>Previously spent on manual spreadsheet reconciliation that the refresh replaced.</dd>
-        </div>
-        <div>
-          <dt>Millions of source rows</dt>
-          <dd>Processed by the warehouse refresh before the dashboard read the results.</dd>
-        </div>
+        <div><dt>Problem</dt><dd>Analysts had to reconcile spreadsheets and repeat calculations for each monthly business review.</dd></div>
+        <div><dt>My role</dt><dd>I automated updates for <b>20+ leadership charts</b> in Oracle Analytics Cloud.</dd></div>
+        <div><dt>Key decision</dt><dd>I calculated each measure once so every chart used the same figures.</dd></div>
+        <div><dt>Validation</dt><dd>I worked with the reporting team to verify every dashboard calculation.</dd></div>
       </dl>
     </section>
-    <section id="dashboard" aria-labelledby="dashboard-title">
-      <h2 id="dashboard-title">Explore the Reporting Dashboard</h2>
-      <p class="copy">Use the month-range and track filters to see how the same published data drives a trend chart and a track breakdown. Apply a late batch to see October update, then rerun the refresh to check that the batch counts once.</p>
-      <noscript><p>Enable JavaScript to use the dashboard filters and refresh controls.</p></noscript>
-      <div class="demo" id="report-dashboard" hidden>
-        <div class="controls dashboard-controls">
-          <label for="month-range">Month range
-            <select id="month-range">
-              <option value="12">Last 12 months</option>
-              <option value="6">Last 6 months</option>
-              <option value="3">Last 3 months</option>
-            </select>
-          </label>
-          <label for="report-track">Workshop track
-            <select id="report-track">
-              <option value="total">All tracks</option>
-              <option value="editing">Editing</option>
-              <option value="audio">Audio</option>
-            </select>
-          </label>
-        </div>
-        <dl class="dashboard-metrics">
-          <div><dt>Registrations in range</dt><dd id="range-total"></dd></div>
-          <div><dt>October 2026</dt><dd id="latest-total"></dd></div>
-          <div><dt>Change from September</dt><dd id="month-change"></dd></div>
-        </dl>
-        <div class="dashboard-charts">
-          <div class="demo-pane">
-            <h3>Monthly Registrations</h3>
-            <p id="trend-scale" class="note" aria-hidden="true"></p>
-            <div id="trend-chart" class="trend-chart" aria-hidden="true"></div>
-          </div>
-          <div class="demo-pane">
-            <h3>October Registrations by Track</h3>
-            <div id="track-chart"></div>
-          </div>
-        </div>
-        <details>
-          <summary>View monthly chart data</summary>
-          <div class="table-wrap">
-            <table class="dashboard-data">
-              <thead><tr><th scope="col">Month</th><th scope="col">Registrations</th></tr></thead>
-              <tbody id="dashboard-data"></tbody>
-            </table>
-          </div>
-        </details>
-        <div class="controls dashboard-actions">
-          <button type="button" id="refresh-report" class="primary-button">Refresh with late batch</button>
-          <button type="button" id="reset-report">Reset demo</button>
-        </div>
-        <p id="report-status" class="report-status" role="status"></p>
-      </div>
-      <p class="note">The browser uses published summaries from the synthetic benchmark. The refresh control simulates a late batch of 1,250 Editing registrations.</p>
+    <section id="results" aria-labelledby="results-title">
+      <h2 id="results-title">What Changed for the Reporting Team</h2>
+      <table class="comparison" aria-labelledby="results-title">
+        <thead>
+          <tr><th scope="col">Before automation</th><th scope="col">After automation</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>About a week</strong>Analysts reconciled monthly CPU and storage data by hand.</td>
+            <td><strong>2–3 hours</strong>Scheduled jobs handled reconciliation for the same refresh.</td>
+          </tr>
+          <tr>
+            <td>Analysts repeated Excel calculations across charts each month.</td>
+            <td>The reporting team validated shared measures across 20+ charts.</td>
+          </tr>
+        </tbody>
+      </table>
     </section>
     <section id="design" aria-labelledby="design-title">
-      <h2 id="design-title">Reporting Design</h2>
-      <p class="copy">I moved live calculations and validation into a scheduled PL/SQL refresh. The refresh staged the calculated data, checked it against the source, and published it in one transaction. A reporting view served the last successful publication, and a separate snapshot process preserved month-end history.</p>
-      <ol class="flow" aria-label="Monthly reporting flow">
-        <li><strong>Source records</strong><span>Registrations and a workshop catalog.</span></li>
-        <li><strong>Scheduled PL/SQL</strong><span>Calculate and validate the reporting month.</span></li>
-        <li><strong>Published summary</strong><span>Store one row per month and track.</span></li>
-        <li><strong>Dashboard</strong><span>Read the summary for filters and charts.</span></li>
-      </ol>
-      <p class="copy">For the workshop example, the dashboard needs monthly track totals, so the reporting table stores that grain. The scheduled job calls the refresh procedure. The procedure locks the target month, stages the totals, checks that every registration maps to a track, and replaces only that month. If validation fails, the job rolls back and readers keep the last committed result. <a href="https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/data-concurrency-and-consistency.html">Oracle read consistency</a></p>
-      <div class="table-wrap">
-        <table>
-          <caption>Fictional PL/SQL packages and procedures</caption>
-          <thead><tr><th scope="col">Entry point</th><th scope="col">Responsibility</th></tr></thead>
-          <tbody>
-            <tr><th scope="row"><code>workshop_jobs_pkg.schedule_daily_refresh</code></th><td>Sets up the daily database job that calls the refresh entry point.</td></tr>
-            <tr><th scope="row"><code>run_workshop_refresh</code></th><td>Chooses the reporting month and commits the publication or rolls back the job.</td></tr>
-            <tr><th scope="row"><code>workshop_reporting_pkg.refresh_month</code></th><td>Stages, validates, and publishes the selected month. A rerun recomputes totals from source registrations with unique IDs.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <details>
-        <summary>View the package interfaces and refresh procedure</summary>
-        <p class="note">Illustrative PL/SQL. The example assumes a session-private staging table, a state row for each reporting month, and unique IDs in the source tables.</p>
-        <pre><code>CREATE OR REPLACE PACKAGE workshop_jobs_pkg AS
-  PROCEDURE schedule_daily_refresh(p_start_at IN TIMESTAMP WITH TIME ZONE);
-END workshop_jobs_pkg;
-/
-
-CREATE OR REPLACE PACKAGE workshop_reporting_pkg AS
-  PROCEDURE refresh_month(p_month IN DATE);
-END workshop_reporting_pkg;
-/
-
-CREATE OR REPLACE PACKAGE BODY workshop_reporting_pkg AS
-  PROCEDURE refresh_month(p_month IN DATE) IS
-    l_month  DATE;
-    l_total  NUMBER;
-    l_mapped NUMBER;
-  BEGIN
-    SELECT s.month_start INTO l_month
-    FROM workshop_refresh_state s
-    WHERE s.month_start = TRUNC(p_month, 'MM')
-    FOR UPDATE NOWAIT;
-
-    DELETE FROM workshop_report_stage;
-    INSERT INTO workshop_report_stage
-      (month_start, track, registrations, mapped_registrations)
-    SELECT l_month, w.track, COUNT(*), COUNT(w.track)
-    FROM workshop_registration r
-    LEFT JOIN workshop_session w ON w.session_id = r.session_id
-    WHERE r.registered_on &gt;= l_month
-      AND r.registered_on &lt; ADD_MONTHS(l_month, 1)
-    GROUP BY w.track;
-
-    SELECT NVL(SUM(registrations), 0), NVL(SUM(mapped_registrations), 0)
-      INTO l_total, l_mapped
-    FROM workshop_report_stage;
-    IF l_total = 0 OR l_total != l_mapped THEN
-      RAISE_APPLICATION_ERROR(-20001, 'Empty month or unmapped workshops');
-    END IF;
-
-    DELETE FROM workshop_monthly_report WHERE month_start = l_month;
-    INSERT INTO workshop_monthly_report (month_start, track, registrations)
-    SELECT month_start, track, registrations FROM workshop_report_stage;
-
-    UPDATE workshop_refresh_state SET published_at = SYSTIMESTAMP
-    WHERE month_start = l_month;
-  END refresh_month;
-END workshop_reporting_pkg;
-/
-
-CREATE OR REPLACE PROCEDURE run_workshop_refresh AS
-BEGIN
-  workshop_reporting_pkg.refresh_month(ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -1));
-  COMMIT;
-EXCEPTION
-  WHEN OTHERS THEN
-    ROLLBACK;
-    RAISE;
-END run_workshop_refresh;
-/</code></pre>
-      </details>
+      <h2 id="design-title">Monthly Reporting Pipeline</h2>
+      <figure class="pipeline" aria-labelledby="design-title">
+        <div class="route">
+          <div class="station">
+            <span class="stage">Monthly inputs</span>
+            <strong>Source data</strong>
+            <div class="branches"><span>CPU data</span><span>Storage data</span></div>
+          </div>
+          <div class="station hub">
+            <span class="stage">Scheduled jobs</span>
+            <strong>SQL and PL/SQL</strong>
+            <p>Reconcile inputs, calculate shared measures once, and save a monthly snapshot.</p>
+          </div>
+          <div class="station">
+            <span class="stage">20+ executive charts</span>
+            <strong>Oracle Analytics Cloud</strong>
+            <div class="branches"><span>Current figures</span><span>Monthly trends</span></div>
+          </div>
+        </div>
+        <figcaption><b>One calculation per measure.</b> Every chart that uses a measure reads the same stored value. Monthly snapshots preserve earlier figures for comparisons over time.</figcaption>
+      </figure>
     </section>
-    <section id="performance" aria-labelledby="performance-title">
-      <h2 id="performance-title">Dashboard Query Performance</h2>
-      <p class="copy">Moving joins, derived metrics, and validation into the scheduled refresh reduced the database work required to load the dashboard. The workshop example shows this effect at scale by serving both charts from one set of precomputed monthly counts.</p>
-      <div class="table-wrap">
-        <table>
-          <caption>Local benchmark on 3 million synthetic registrations</caption>
-          <thead><tr><th scope="col">Database path</th><th scope="col">Work during dashboard load</th><th scope="col">Median for both queries</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Calculate on request</th><td>Count detail rows for the 12-month trend. Join and group October rows by workshop track.</td><td>~712 ms</td></tr>
-            <tr><th scope="row">Read the published summary</th><td>Read the same measures from 48 stored month-and-track totals across 24 months.</td><td>&lt;1 ms</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="note">Both query paths used indexes and returned identical results. Timing is the median of nine warm-cache runs in local SQLite. It measures database query time for the two charts. End-to-end Oracle Analytics Cloud load time also includes the network, BI processing, and browser rendering.</p>
+    <section id="strategy" aria-labelledby="strategy-title">
+      <h2 id="strategy-title">Engineering Challenges and Decisions</h2>
+      <table class="decisions" aria-labelledby="strategy-title">
+        <thead>
+          <tr><th scope="col">Challenge</th><th scope="col">My decision</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Repeated reconciliation</th>
+            <td>I translated recurring Excel formulas and reconciliation steps into scheduled SQL and PL/SQL jobs.</td>
+          </tr>
+          <tr>
+            <th scope="row">Consistency across charts</th>
+            <td>I moved calculations out of individual charts and into shared database tables that Oracle Analytics Cloud reads at refresh time.</td>
+          </tr>
+          <tr>
+            <th scope="row">Delivery across teams</th>
+            <td>I grouped stakeholder requests into milestones and delivered the database jobs and dashboards in phases.</td>
+          </tr>
+        </tbody>
+      </table>
     </section>
-    <section id="excel" aria-labelledby="excel-title">
-      <h2 id="excel-title">Excel Review Option</h2>
-      <p class="copy">An Excel plug-in could read the published summary and draft a review note with cell references. The database owns the counts, and the reviewer can trace each figure to the exported row.</p>
-      <div class="demo-pane workbook-note">
-        <h3>Example Question</h3>
-        <p>Which workshop track drove the change from September to October?</p>
-        <h3>Illustrative Workbook Response</h3>
-        <p id="workbook-response">Registrations grew from 137,000 to 145,000. Editing added 9,070 registrations and Audio fell by 1,070.</p>
-        <p class="note">Source range in the proposed workbook layout <code>MonthlySummary!A2:D3</code></p>
-      </div>
+    <section id="stack" aria-labelledby="stack-title">
+      <h2 id="stack-title">Technology Stack</h2>
+      <ul class="stack" role="list">
+        <li>SQL</li>
+        <li>PL/SQL</li>
+        <li>Oracle Analytics Cloud</li>
+        <li>Microsoft Excel</li>
+      </ul>
     </section>
   </main>
-  <footer>
-    <a href="mcp-portfolio-case-study.html">Explore the MCP case study →</a>
+  <footer aria-label="Related projects">
+    <ul>
+      <li><a href="mcp-portfolio-case-study.html">On-Demand Reporting with MCP</a></li>
+      <li><a href="autoais-case-study.html">Detecting Unsupported Claims in LLM-Generated Summaries</a></li>
+    </ul>
   </footer>
-  <script>
-    const publishedMonths = [
-      ['2025-11-01', 69540, 52460], ['2025-12-01', 62160, 48840],
-      ['2026-01-01', 84790, 54210], ['2026-02-01', 80010, 46990],
-      ['2026-03-01', 88800, 59200], ['2026-04-01', 88160, 63840],
-      ['2026-05-01', 77220, 65780], ['2026-06-01', 65790, 63210],
-      ['2026-07-01', 64480, 59520], ['2026-08-01', 66640, 52360],
-      ['2026-09-01', 80830, 56170], ['2026-10-01', 89900, 55100]
-    ];
-    const trackLabels = { total: 'All tracks', editing: 'Editing', audio: 'Audio' };
-    const lateBatch = { id: 'oct-editing-correction', month: '2026-10-01', registrations: 1250 };
-    const appliedBatches = new Set();
-    const rangeFilter = document.getElementById('month-range');
-    const trackFilter = document.getElementById('report-track');
-    const refresh = document.getElementById('refresh-report');
-    const number = new Intl.NumberFormat('en-US');
-    const percent = new Intl.NumberFormat('en-US', {
-      style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero'
-    });
-    const shortMonth = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
-    const longMonth = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-
-    function makeElement(tag, text, className = '') {
-      const node = document.createElement(tag);
-      node.className = className;
-      node.textContent = text;
-      return node;
-    }
-
-    function renderTrend(months, track) {
-      const ceiling = Math.ceil(Math.max(...months.map(row => row[track])) / 25000) * 25000;
-      const chart = document.getElementById('trend-chart');
-      document.getElementById('trend-scale').textContent = `Scale 0 to ${number.format(ceiling)}`;
-      chart.style.setProperty('--month-count', months.length);
-      chart.replaceChildren(...months.map(row => {
-        const column = makeElement('div', '', 'trend-column');
-        const slot = makeElement('div', '', 'trend-slot');
-        const bar = makeElement('span', '', 'trend-fill');
-        bar.style.height = `${row[track] / ceiling * 100}%`;
-        column.title = `${longMonth.format(row.month)} · ${number.format(row[track])} registrations`;
-        slot.append(bar);
-        column.append(slot, makeElement('span', shortMonth.format(row.month)));
-        return column;
-      }));
-
-      document.getElementById('dashboard-data').replaceChildren(...months.map(row => {
-        const monthRow = document.createElement('tr');
-        const label = makeElement('th', longMonth.format(row.month));
-        label.scope = 'row';
-        monthRow.append(label, makeElement('td', number.format(row[track])));
-        return monthRow;
-      }));
-    }
-
-    function renderBreakdown(latest, track) {
-      const tracks = track === 'total' ? ['editing', 'audio'] : [track];
-      document.getElementById('track-chart').replaceChildren(...tracks.map(key => {
-        const row = makeElement('div', '', 'track-row');
-        const labels = makeElement('div', '', 'track-labels');
-        labels.append(makeElement('span', trackLabels[key]), makeElement('strong', number.format(latest[key])));
-        const barTrack = makeElement('span', '', 'bar-track');
-        barTrack.setAttribute('aria-hidden', 'true');
-        const fill = makeElement('span', '', 'bar-fill');
-        fill.style.width = `${latest[key] / latest.total * 100}%`;
-        barTrack.append(fill);
-        row.append(labels, barTrack);
-        return row;
-      }));
-    }
-
-    function renderReport(message) {
-      const track = trackFilter.value;
-      const months = publishedMonths.slice(-Number(rangeFilter.value)).map(([date, editing, audio]) => {
-        if (date === lateBatch.month && appliedBatches.has(lateBatch.id)) editing += lateBatch.registrations;
-        return { month: new Date(date), editing, audio, total: editing + audio };
-      });
-      const latest = months.at(-1);
-      const previous = months.at(-2);
-      const rangeTotal = months.reduce((total, row) => total + row[track], 0);
-      document.getElementById('range-total').textContent = number.format(rangeTotal);
-      document.getElementById('latest-total').textContent = number.format(latest[track]);
-      document.getElementById('month-change').textContent = percent.format((latest[track] - previous[track]) / previous[track]);
-      renderTrend(months, track);
-      renderBreakdown(latest, track);
-      document.getElementById('workbook-response').textContent =
-        `Registrations grew from ${number.format(previous.total)} to ${number.format(latest.total)}. Editing added ${number.format(latest.editing - previous.editing)} registrations and Audio fell by ${number.format(previous.audio - latest.audio)}.`;
-      document.getElementById('report-status').textContent = message ??
-        `${trackLabels[track]} · ${number.format(rangeTotal)} registrations in the latest ${months.length} months.`;
-    }
-
-    rangeFilter.addEventListener('change', () => renderReport());
-    trackFilter.addEventListener('change', () => renderReport());
-    refresh.addEventListener('click', () => {
-      const repeated = appliedBatches.has(lateBatch.id);
-      appliedBatches.add(lateBatch.id);
-      renderReport(repeated
-        ? 'Refresh complete. The late Editing batch is still counted once.'
-        : 'Published 1,250 late Editing registrations for October.');
-      refresh.textContent = 'Run the same refresh again';
-    });
-
-    document.getElementById('reset-report').addEventListener('click', () => {
-      appliedBatches.clear();
-      rangeFilter.value = '12';
-      trackFilter.value = 'total';
-      refresh.textContent = 'Refresh with late batch';
-      renderReport();
-    });
-    renderReport();
-    document.getElementById('report-dashboard').hidden = false;
-  </script>
 </body>
 </html>

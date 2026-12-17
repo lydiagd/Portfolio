@@ -3,151 +3,182 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="How Lydia Cruzado evaluated retrieval for similar purchase requests, with an interactive example of field selection, precision, recall, and F1.">
+  <meta name="description" content="How Lydia Cruzado compared LuceneKNN and MiniLM vector search to find relevant purchase precedents and reduce missed matches.">
   <title>Finding Similar Requests with Vector Search | Lydia Cruzado</title>
   <link rel="stylesheet" href="portfolio.css">
 </head>
 <body>
   <header class="case-header">
-    <a class="back-link" href="index.html">← Portfolio</a>
+    <a class="back-link" href="index.html#projects">← Portfolio</a>
     <h1>Finding Similar Requests with Vector Search</h1>
-    <p class="lede">I evaluated how well search found comparable purchases for reviewers. On 776 requests with reference matches, Oracle vector search achieved 23% higher top-five retrieval F1 than the production Lucene baseline.</p>
     <nav aria-label="Case study sections">
-      <a href="#method">Evaluation Result</a>
-      <a href="#comparison">Try the Fictional Example</a>
+      <a href="#method">Overview</a>
+      <a href="#audience">Audience</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#validation">Results</a>
+      <a href="#retrieval">Decisions</a>
+      <a href="#stack">Stack</a>
     </nav>
   </header>
   <main>
     <section id="method" aria-labelledby="method-title">
-      <h2 id="method-title">Evaluation Result</h2>
-      <p class="copy">I scored the first five suggestions a reviewer would see. The reference set combined matches from an earlier text-similarity system with historical requests for the same normalized product name. When selecting reference matches, the evaluation gave priority to candidates found by at least one of the methods. All three methods were then scored against that set. Requests without a reference match were excluded. Recall counted how many known matches the method found out of those that could fit in five slots.</p>
-      <div class="table-wrap">
-        <table>
-          <caption>Top-five retrieval results on the same 776 requests</caption>
-          <thead><tr><th scope="col">Search configuration</th><th scope="col">Top-five F1</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Production Lucene (request text)</th><td>65.2%</td></tr>
-            <tr><th scope="row">Oracle vector search with structured request fields</th><td>80.0%</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="copy"><strong>What drove the difference?</strong> A third configuration used Lucene with structured fields. Its F1 was slightly below the production baseline. Vector search found more reference matches, with some loss of precision. The 23% gain measures the combined configuration.</p>
-      <p class="copy"><strong>Where the evaluation can be wrong.</strong> A generic license description can hide a relevant product match. A useful suggestion missing from the reference set also counts as a false positive. A blind review of disputed suggestions would help distinguish search errors from gaps in the labels.</p>
+      <h2 id="method-title">Executive Summary</h2>
+      <dl class="overview">
+        <div class="outcome">
+          <dt>Outcome</dt>
+          <dd><strong>56% fewer</strong><b>missed matches</b> in the top five. The share missed fell from 48.2% with LuceneKNN to 21.3% with MiniLM.</dd>
+        </div>
+        <div><dt>Problem</dt><dd>Missing a similar past purchase can undermine trust in a recommendation.</dd></div>
+        <div><dt>My role</dt><dd>I benchmarked three search methods and tuned which fields MiniLM embedded.</dd></div>
+        <div><dt>Key decision</dt><dd>I prioritized recall over precision so reviewers would miss fewer precedents.</dd></div>
+        <div><dt>Validation</dt><dd>I scored each method’s top five results against the same reference matches.</dd></div>
+      </dl>
     </section>
-    <section id="comparison" aria-labelledby="comparison-title">
-      <h2 id="comparison-title">Field Selection on One Fictional Query</h2>
-      <p class="copy">A media lab asks, “How can we record interviews outdoors?” This example uses five fictional purchases, two hand-labeled matches, and a six-feature scoring rule. Both indexes use the same rule. Change the shortlist size to see how adding the intended-use field affects which records a reviewer sees.</p>
-      <div class="demo">
-        <div class="controls dashboard-controls" id="cutoff-controls" hidden>
-          <label for="cutoff">Shortlist size
-            <select id="cutoff">
-              <option value="1">Top 1</option>
-              <option value="2" selected>Top 2</option>
-              <option value="3">Top 3</option>
-            </select>
-          </label>
+    <section id="audience" aria-labelledby="audience-title">
+      <h2 id="audience-title">Audience</h2>
+      <dl class="audience">
+        <div><dt>Executives</dt><dd>Review spending in the context of past decisions.</dd></div>
+        <div><dt>Approvers</dt><dd>Check how similar requests were handled.</dd></div>
+        <div><dt>Purchase requesters</dt><dd>Use prior purchases to explain a new request.</dd></div>
+      </dl>
+    </section>
+    <section id="workflow" aria-labelledby="workflow-title">
+      <h2 id="workflow-title">Email-to-Report Workflow</h2>
+      <ol class="flow" role="list" aria-labelledby="workflow-title">
+        <li>
+          <strong>Purchase-request email</strong>
+          <span>The buyer describes the purchase and its purpose.</span>
+        </li>
+        <li>
+          <strong>LLM-extracted fields</strong>
+          <span>A language model summarizes the email and extracts fields for matching.</span>
+        </li>
+        <li>
+          <strong>Oracle Database vector search</strong>
+          <span><b>MiniLM</b> embeds the fields. Oracle Database ranks past requests by vector similarity.</span>
+        </li>
+        <li>
+          <strong>Codex report</strong>
+          <span>Codex retrieves precedents through <b>MCP</b> and presents them with the summary.</span>
+        </li>
+      </ol>
+      <figure class="neighbors">
+        <figcaption>
+          <h3>How a request becomes a search</h3>
+          <p><b>Encode.</b> MiniLM turns the extracted text from new and past requests into vectors called embeddings.</p>
+          <p><b>Compare.</b> Similar meanings tend to produce nearby vectors, even when the emails use different words.</p>
+          <p><b>Rank.</b> Oracle Database finds the five closest past requests for the report.</p>
+        </figcaption>
+        <div class="neighbor-view">
+          <svg viewBox="0 0 340 170" role="img" aria-labelledby="neighbor-title neighbor-desc">
+            <title id="neighbor-title">Nearest-neighbor search in embedding space</title>
+            <desc id="neighbor-desc">A diamond marks the new request. Five nearby dots represent the past requests selected by similarity. This schematic does not depict individual records.</desc>
+            <g fill="#90a6a8">
+              <circle cx="17" cy="71" r="4"/><circle cx="65" cy="28" r="4"/><circle cx="88" cy="60" r="4"/>
+              <circle cx="38" cy="112" r="4"/><circle cx="89" cy="146" r="4"/><circle cx="102" cy="112" r="4"/>
+              <circle cx="235" cy="29" r="4"/><circle cx="271" cy="60" r="4"/><circle cx="303" cy="22" r="4"/>
+              <circle cx="319" cy="93" r="4"/><circle cx="272" cy="145" r="4"/><circle cx="244" cy="109" r="4"/>
+              <circle cx="130" cy="21" r="4"/><circle cx="209" cy="150" r="4"/>
+            </g>
+            <g class="connections" stroke="currentColor" fill="none">
+              <circle cx="170" cy="85" r="63" stroke-dasharray="3 4" fill="#e1f1e7"/>
+              <path d="M170 85 136 63M170 85 186 39M170 85 223 74M170 85 193 114M170 85 133 126"/>
+            </g>
+            <g class="nearest" stroke="#fffefa" stroke-width="1.5">
+              <circle cx="136" cy="63" r="6"/><circle cx="186" cy="39" r="6"/><circle cx="223" cy="74" r="6"/>
+              <circle cx="193" cy="114" r="6"/><circle cx="133" cy="126" r="6"/>
+            </g>
+            <path d="M170 74 181 85 170 96 159 85Z" fill="#172c32" stroke="#fffefa" stroke-width="2"/>
+          </svg>
+          <div class="map-key">
+            <span>New request</span>
+            <label><input type="checkbox" checked> Highlight nearest five</label>
+          </div>
+          <small>Conceptual view of similarity</small>
         </div>
-        <p class="report-status" id="comparison-summary" aria-live="polite">At the top two, the item-name index finds one of the two reference matches. Adding intended use finds both.</p>
-        <noscript><p>Enable JavaScript to change the shortlist size and inspect the rankings.</p></noscript>
-        <div class="demo-grid" id="rankings" hidden>
-          <div class="demo-pane">
-            <h3>Item Name</h3>
-            <ol id="title-ranking"></ol>
-            <p id="title-scores"></p>
-          </div>
-          <div class="demo-pane">
-            <h3>Item Name and Intended Use</h3>
-            <ol id="purpose-ranking"></ol>
-            <p id="purpose-scores"></p>
-          </div>
-        </div>
-        <details>
-          <summary>Inspect the catalog and scoring method</summary>
-          <p class="copy">These five fictional records have two reference matches. The demo represents each text with six binary features for recording, speech, field work, lighting, studio work, and music. It ranks by cosine similarity to the question, breaking ties alphabetically. These hand-built features make the calculation inspectable. All scores here come from this one fictional query.</p>
-          <div class="table-wrap">
-            <table id="catalog">
-              <caption>Fictional catalog and relevance labels</caption>
-              <thead><tr><th scope="col">Item Name</th><th scope="col">Intended use</th><th scope="col">Reference match</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Battery recorder</th><td>Capture field interviews away from mains power.</td><td>Yes</td></tr>
-                <tr><th scope="row">Lapel kit</th><td>Record spoken interviews outdoors.</td><td>Yes</td></tr>
-                <tr><th scope="row">Interview lights</th><td>Light a subject in the studio.</td><td>No</td></tr>
-                <tr><th scope="row">Outdoor stand</th><td>Support a lighting rig on location.</td><td>No</td></tr>
-                <tr><th scope="row">Studio mixer</th><td>Mix music at a fixed console.</td><td>No</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
-      </div>
-      <p class="copy"><strong>Why the top two change.</strong> With item names alone, “Outdoor stand” matches the setting but cannot record sound. It displaces “Lapel kit,” whose name gives no clue that it records interviews. Indexing the intended use brings the lapel kit into the top two. The false positive and missed match explain the scores in this example.</p>
+      </figure>
+    </section>
+    <section id="validation" aria-labelledby="validation-title">
+      <h2 id="validation-title">What Improved Retrieval?</h2>
+      <p class="copy">The production system, <strong>LuceneKNN</strong>, performs a version of K-nearest neighbors search on indexed email text. Different wording can hide similar purchases, so I tested whether extracting structured fields or matching by meaning helped.</p>
+      <table class="results-table">
+        <caption>Top-five results by experiment</caption>
+        <thead>
+          <tr><th scope="col">Experiment</th><th scope="col">Recall</th><th scope="col">Precision</th><th scope="col">F1</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Production LuceneKNN<small>Indexed email text</small></th>
+            <td><span class="score" style="--score: 51.8%">51.8%</span></td>
+            <td><span class="score" style="--score: 87.7%">87.7%</span></td>
+            <td><span class="score" style="--score: 65.2%">65.2%</span></td>
+          </tr>
+          <tr>
+            <th scope="row">LuceneKNN with structured fields<small>LLM-extracted fields</small></th>
+            <td><span class="score" style="--score: 49.3%">49.3%</span></td>
+            <td><strong class="score" style="--score: 92.5%">92.5%</strong></td>
+            <td><span class="score" style="--score: 64.4%">64.4%</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Oracle vector search with MiniLM<small>Embeddings of the same fields</small></th>
+            <td><strong class="score" style="--score: 78.7%">78.7%</strong></td>
+            <td><span class="score" style="--score: 81.3%">81.3%</span></td>
+            <td><strong class="score" style="--score: 80.0%">80.0%</strong></td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr><th scope="row">MiniLM vs. production<small>Relative change</small></th><td>+52%</td><td>−7%</td><td>+23%</td></tr>
+        </tfoot>
+      </table>
+      <p class="copy"><strong>Changing the inputs alone didn’t improve F1.</strong> With structured fields, LuceneKNN scored 64.4%, just below its 65.2% baseline. Matching those same fields by meaning with MiniLM brought F1 to <strong>80.0%</strong>.</p>
+      <h3>How I scored the results</h3>
+      <p class="copy">I compared each method’s first five suggestions with a <strong>gold set</strong> of reference matches for each request. <strong>StatSim</strong>, a text-similarity tool, contributed matches based on the request topic.</p>
+      <dl class="definitions">
+        <div><dt>Recall</dt><dd>Share of known matches found, counting up to five possible matches per request.</dd></div>
+        <div><dt>Precision</dt><dd>Share of returned suggestions that matched a reference.</dd></div>
+        <div><dt>F1</dt><dd>Harmonic mean of precision and recall. A low score on either pulls F1 down.</dd></div>
+      </dl>
+      <p class="caveat">A useful precedent missing from the gold set counts as a false positive. The benchmark measures retrieval quality. Approval accuracy requires separate testing.</p>
+    </section>
+    <section id="retrieval" aria-labelledby="retrieval-title">
+      <h2 id="retrieval-title">Engineering Challenges and Decisions</h2>
+      <table class="decisions" aria-labelledby="retrieval-title">
+        <thead>
+          <tr><th scope="col">Challenge</th><th scope="col">My decision</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Inconsistent wording</th>
+            <td>I used MiniLM to capture meaning and ran similarity search in Oracle Database, where the purchase records already lived.</td>
+          </tr>
+          <tr>
+            <th scope="row">Isolating the effect of the inputs</th>
+            <td>I ran LuceneKNN on the same fields as MiniLM to isolate the effect of changing the search method.</td>
+          </tr>
+          <tr>
+            <th scope="row">Balancing recall and precision</th>
+            <td>I chose MiniLM’s higher recall over the 92.5% precision of structured-field LuceneKNN. That alternative missed more than half the reference matches.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="stack" aria-labelledby="stack-title">
+      <h2 id="stack-title">Technology Stack</h2>
+      <ul class="stack" role="list">
+        <li>Oracle Database</li>
+        <li>MiniLM</li>
+        <li>Apache Lucene</li>
+        <li>StatSim</li>
+        <li>MCP</li>
+        <li>Codex</li>
+      </ul>
     </section>
   </main>
   <footer aria-label="Related projects">
     <ul>
-      <li><a href="mcp-portfolio-case-study.html">MCP Recommendations for Purchase Requests</a></li>
-      <li><a href="mbr-case-study.html">Automating Monthly Business Reporting</a></li>
+      <li><a href="mcp-portfolio-case-study.html">On-Demand Reporting with MCP</a></li>
+      <li><a href="autoais-case-study.html">Detecting Unsupported Claims in LLM-Generated Summaries</a></li>
     </ul>
   </footer>
-  <script>
-    const features = [
-      ['record', 'recorder', 'capture'], ['interview', 'interviews', 'spoken'],
-      ['outdoor', 'outdoors', 'field', 'location'], ['light', 'lights', 'lighting'],
-      ['studio'], ['music', 'mixer']
-    ];
-
-    function encode(value) {
-      const words = new Set(value.toLowerCase().match(/[a-z]+/g));
-      return features.map(terms => Number(terms.some(term => words.has(term))));
-    }
-
-    const query = encode('How can we record interviews outdoors?');
-    function similarity(value) {
-      const vector = encode(value);
-      const norm = Math.hypot(...vector) * Math.hypot(...query);
-      if (!norm) return 0;
-      return vector.reduce((dot, feature, i) => dot + feature * query[i], 0) / norm;
-    }
-
-    const catalog = Array.from(document.querySelectorAll('#catalog tbody tr'), row => ({
-      title: row.cells[0].textContent,
-      purpose: row.cells[1].textContent,
-      relevant: row.cells[2].textContent === 'Yes'
-    }));
-    const totalRelevant = catalog.filter(item => item.relevant).length;
-    const cutoff = document.querySelector('#cutoff');
-
-    function renderRanking(id, includePurpose, k) {
-      const ranked = catalog.map(item => ({
-        ...item, score: similarity(includePurpose ? item.title + ' ' + item.purpose : item.title)
-      })).sort((a, b) => b.score - a.score || a.title.localeCompare(b.title)).slice(0, k);
-      const list = document.querySelector('#' + id + '-ranking');
-      list.replaceChildren();
-      for (const item of ranked) {
-        const entry = document.createElement('li');
-        entry.textContent = item.title + (item.relevant ? ' (relevant)' : ' (irrelevant)');
-        list.append(entry);
-      }
-      const hits = ranked.filter(item => item.relevant).length;
-      const precision = hits / k;
-      const recall = hits / totalRelevant;
-      const f1 = 2 * hits / (k + totalRelevant);
-      document.querySelector('#' + id + '-scores').textContent =
-        `Precision ${Math.round(100 * precision)}% · Recall ${Math.round(100 * recall)}% · F1 ${f1.toFixed(2)}`;
-      return hits;
-    }
-
-    function renderComparison() {
-      const k = Number(cutoff.value);
-      const titleHits = renderRanking('title', false, k);
-      const purposeHits = renderRanking('purpose', true, k);
-      document.querySelector('#comparison-summary').textContent =
-        `At the top ${k}, item names recover ${titleHits} of ${totalRelevant} reference matches. Including intended use recovers ${purposeHits} of ${totalRelevant}.`;
-    }
-
-    cutoff.addEventListener('change', renderComparison);
-    renderComparison();
-    document.querySelector('#cutoff-controls').hidden = false;
-    document.querySelector('#rankings').hidden = false;
-  </script>
 </body>
 </html>
