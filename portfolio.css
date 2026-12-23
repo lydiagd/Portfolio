@@ -180,6 +180,9 @@ footer ul { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; list-style: none
 /* Case study figures */
 figure { margin: 1.2rem 0; }
 figure:last-child { margin-bottom: 0; }
+.project-diagram { margin-top: 1.5rem; }
+.project-diagram img { display: block; width: 100%; height: auto; border-radius: .4rem; }
+.project-diagram figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; margin-top: .55rem; color: var(--muted); font-size: .92rem; }
 .neighbors, .evaluation-figure { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 1.8rem; }
 .neighbors, .pipeline, .runtime { padding: 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: .5rem; }
 figure h3 { margin: 0 0 .75rem; font-size: 1.08rem; }
